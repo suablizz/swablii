@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>suabli</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --card: rgba(255, 255, 255, 0.06);
+      --text: rgba(255, 255, 255, 0.92);
+      --muted: rgba(255, 255, 255, 0.7);
+      --border: rgba(255, 255, 255, 0.14);
+      --primary: #6ea8fe;
+      --primary-2: #9b7bff;
+    }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji",
+        "Segoe UI Emoji";
+      background: radial-gradient(900px circle at 20% 0%, rgba(110, 168, 254, 0.25), transparent 55%),
+        radial-gradient(900px circle at 90% 10%, rgba(155, 123, 255, 0.22), transparent 50%), var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .wrap {
+      width: 100%;
+      max-width: 720px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 20px 70px rgba(0,0,0,0.35);
+      backdrop-filter: blur(10px);
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 24px;
+      letter-spacing: 0.2px;
+    }
+    p.sub {
+      margin: 0 0 18px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .full { grid-column: 1 / -1; }
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0 0 6px;
+    }
+    input, select, textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(0,0,0,0.15);
+      color: var(--text);
+      outline: none;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: rgba(110, 168, 254, 0.7);
+      box-shadow: 0 0 0 4px rgba(110, 168, 254, 0.18);
+    }
+    textarea { min-height: 120px; resize: vertical; }
+    .actions {
+      grid-column: 1 / -1;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-content: flex-end;
+      margin-top: 6px;
+    }
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 16px;
+      cursor: pointer;
+      font-weight: 700;
+      color: #071023;
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+    }
+    button:active { transform: translateY(1px); }
+    .hint { color: var(--muted); font-size: 12px; margin-right: auto; }
+    .toast {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(110, 168, 254, 0.35);
+      background: rgba(110, 168, 254, 0.12);
+      color: rgba(255,255,255,0.92);
+      display: none;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>suabli</h1>
+      <p class="sub">A simple responsive form with basic validation (demo only).</p>
+
+      <form id="suabliForm" novalidate>
+        <div>
+          <label for="name">Full name <span aria-hidden="true">*</span></label>
+          <input id="name" name="name" type="text" autocomplete="name" required minlength="2" />
+        </div>
+
+        <div>
+          <label for="email">Email <span aria-hidden="true">*</span></label>
+          <input id="email" name="email" type="email" autocomplete="email" required />
+        </div>
+
+        <div>
+          <label for="phone">Phone <span aria-hidden="true">(optional)</span></label>
+          <input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" />
+        </div>
+
+        <div>
+          <label for="topic">Topic <span aria-hidden="true">*</span></label>
+          <select id="topic" name="topic" required>
+            <option value="" selected disabled>Select a topic</option>
+            <option>General</option>
+            <option>Support</option>
+            <option>Feedback</option>
+            <option>Other</option>
+          </select>
+        </div>
+
+        <div class="full">
+          <label for="message">Message <span aria-hidden="true">*</span></label>
+          <textarea id="message" name="message" required minlength="10" placeholder="Tell us about your request..."></textarea>
+        </div>
+
+        <div class="full actions">
+          <div class="hint">Fields marked * are required.</div>
+          <button type="submit">Submit</button>
+        </div>
+      </form>
+
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('suabliForm');
+    const toast = document.getElementById('toast');
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.style.display = 'block';
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      // Basic HTML5 validation
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+      }
+
+      const data = Object.fromEntries(new FormData(form).entries());
+
+      showToast(
+        'Submitted successfully! (Demo)\n' +
+        'Name: ' + data.name + '\n' +
+        'Email: ' + data.email + '\n' +
+        'Topic: ' + data.topic
+      );
+
+      form.reset();
+    });
+  </script>
+</body>
+</html>
+
