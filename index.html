@@ -130,19 +130,36 @@
         </div>
 
         <div>
-          <label for="topic">Topic <span aria-hidden="true">*</span></label>
-          <select id="topic" name="topic" required>
-            <option value="" selected disabled>Select a topic</option>
-            <option>General</option>
-            <option>Support</option>
-            <option>Feedback</option>
-            <option>Other</option>
-          </select>
+          <label for="concertName">Concert name <span aria-hidden="true">*</span></label>
+          <input id="concertName" name="concertName" type="text" required minlength="2" />
+        </div>
+
+        <div>
+          <label for="artist">Artist <span aria-hidden="true">*</span></label>
+          <input id="artist" name="artist" type="text" required minlength="2" />
+        </div>
+
+        <div>
+          <label for="ticketPrice">Ticket price <span aria-hidden="true">*</span></label>
+          <input id="ticketPrice" name="ticketPrice" type="number" inputmode="decimal" min="0" step="0.01" required />
+        </div>
+
+        <div>
+          <label for="quantity">Quantity <span aria-hidden="true">*</span></label>
+          <input id="quantity" name="quantity" type="number" inputmode="numeric" min="1" step="1" value="1" required />
         </div>
 
         <div class="full">
           <label for="message">Message <span aria-hidden="true">*</span></label>
-          <textarea id="message" name="message" required minlength="10" placeholder="Tell us about your request..."></textarea>
+          <textarea id="message" name="message" required minlength="10" placeholder="Any notes or special requests..."></textarea>
+        </div>
+
+        <div class="full">
+          <label>Estimated total</label>
+          <div style="display:flex;gap:12px;align-items:center;">
+            <input id="estimatedTotal" name="estimatedTotal" type="text" value="0" readonly aria-label="Estimated total" />
+            <div style="color: var(--muted); font-size: 12px;">Auto-calculated from ticket price × quantity</div>
+          </div>
         </div>
 
         <div class="full actions">
@@ -164,6 +181,25 @@
       toast.style.display = 'block';
     }
 
+    const estimatedTotalEl = document.getElementById('estimatedTotal');
+    const ticketPriceEl = document.getElementById('ticketPrice');
+    const quantityEl = document.getElementById('quantity');
+
+    function updateEstimatedTotal() {
+      const ticketPrice = parseFloat(ticketPriceEl.value);
+      const quantity = parseInt(quantityEl.value, 10);
+
+      const safeTicketPrice = Number.isFinite(ticketPrice) ? ticketPrice : 0;
+      const safeQuantity = Number.isFinite(quantity) ? quantity : 0;
+
+      const total = safeTicketPrice * safeQuantity;
+      estimatedTotalEl.value = total.toFixed(2);
+    }
+
+    ticketPriceEl.addEventListener('input', updateEstimatedTotal);
+    quantityEl.addEventListener('input', updateEstimatedTotal);
+    updateEstimatedTotal();
+
     form.addEventListener('submit', (e) => {
       e.preventDefault();
 
@@ -179,7 +215,11 @@
         'Submitted successfully! (Demo)\n' +
         'Name: ' + data.name + '\n' +
         'Email: ' + data.email + '\n' +
-        'Topic: ' + data.topic
+        'Concert: ' + data.concertName + '\n' +
+        'Artist: ' + data.artist + '\n' +
+        'Ticket price: ' + data.ticketPrice + '\n' +
+        'Quantity: ' + data.quantity + '\n' +
+        'Estimated total: ' + data.estimatedTotal
       );
 
       form.reset();
