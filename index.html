@@ -114,6 +114,33 @@
       <p class="sub">A simple responsive form with basic validation (demo only).</p>
 
       <form id="suabliForm" novalidate>
+        <div class="full">
+          <label for="concertName">Concert name <span aria-hidden="true">*</span></label>
+          <input id="concertName" name="concertName" type="text" required minlength="2" placeholder="e.g. Summer Beats" />
+        </div>
+
+        <div>
+          <label for="artist">Artist <span aria-hidden="true">*</span></label>
+          <input id="artist" name="artist" type="text" required minlength="2" placeholder="e.g. The Examples" />
+        </div>
+
+        <div>
+          <label for="ticketPrice">Ticket price <span aria-hidden="true">*</span></label>
+          <input id="ticketPrice" name="ticketPrice" type="number" required min="0" step="0.01" placeholder="e.g. 25.00" />
+        </div>
+
+        <div>
+          <label for="quantity">Quantity <span aria-hidden="true">*</span></label>
+          <input id="quantity" name="quantity" type="number" required min="1" step="1" value="1" inputmode="numeric" />
+        </div>
+
+        <div>
+          <label>Total</label>
+          <input id="ticketTotal" name="ticketTotal" type="text" value="$0.00" readonly />
+        </div>
+
+        <hr style="grid-column: 1 / -1; border: 0; border-top: 1px solid rgba(255,255,255,0.14); margin: 4px 0;" />
+
         <div>
           <label for="name">Full name <span aria-hidden="true">*</span></label>
           <input id="name" name="name" type="text" autocomplete="name" required minlength="2" />
@@ -145,10 +172,18 @@
           <textarea id="message" name="message" required minlength="10" placeholder="Tell us about your request..."></textarea>
         </div>
 
+        <div class="full">
+          <label for="javaInput">Java <span aria-hidden="true">(type anything)</span></label>
+          <textarea id="javaInput" name="javaInput" placeholder="Type anything here..."></textarea>
+
+        </div>
+
+
         <div class="full actions">
           <div class="hint">Fields marked * are required.</div>
           <button type="submit">Submit</button>
         </div>
+
       </form>
 
       <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -164,7 +199,34 @@
       toast.style.display = 'block';
     }
 
+    const concertName = document.getElementById('concertName');
+    const artist = document.getElementById('artist');
+    const ticketPrice = document.getElementById('ticketPrice');
+    const quantity = document.getElementById('quantity');
+    const ticketTotal = document.getElementById('ticketTotal');
+
+    function money(n) {
+      const num = Number(n);
+      if (!Number.isFinite(num)) return '$0.00';
+      return '$' + num.toFixed(2);
+    }
+
+    function updateTotal() {
+      const price = Number(ticketPrice.value);
+      const qty = Number(quantity.value);
+      const total = (Number.isFinite(price) ? price : 0) * (Number.isFinite(qty) ? qty : 0);
+      ticketTotal.value = money(total);
+    }
+
+    [ticketPrice, quantity].forEach((el) => {
+      el.addEventListener('input', updateTotal);
+      el.addEventListener('change', updateTotal);
+    });
+
+    updateTotal();
+
     form.addEventListener('submit', (e) => {
+
       e.preventDefault();
 
       // Basic HTML5 validation
@@ -179,7 +241,8 @@
         'Submitted successfully! (Demo)\n' +
         'Name: ' + data.name + '\n' +
         'Email: ' + data.email + '\n' +
-        'Topic: ' + data.topic
+        'Topic: ' + data.topic + '\n' +
+        'Java: ' + (data.javaInput ?? '')
       );
 
       form.reset();
